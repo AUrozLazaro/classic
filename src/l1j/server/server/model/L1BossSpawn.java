@@ -134,7 +134,8 @@ public class L1BossSpawn extends L1Spawn {
 	private Calendar calcNextSpawnTime(Calendar cal) {
 		do {
 			cal = _cycle.nextSpawnTime(cal);
-		} while (!(_percentage > ThreadLocalRandom.current().nextInt(100)));
+		} while (!cal.after(Calendar.getInstance())
+				|| !(_percentage > ThreadLocalRandom.current().nextInt(100)));
 		return cal;
 	}
 
@@ -143,15 +144,18 @@ public class L1BossSpawn extends L1Spawn {
 		// The emergence of time to keep. When re-emergence.
 		_activeSpawnTime = spawnTime;
 		long delay = spawnTime.getTimeInMillis() - System.currentTimeMillis();
-		if (Config.RANDOMIZE_BOSS_SPAWNS) {
+		if (Config.RANDOMIZE_BOSS_SPAWNS && delay > 0) {
 			double adjustment = ThreadLocalRandom.current().nextGaussian();
 			// Bound the possible values to keep the boss spawns reasonable.
 			if (adjustment > 2.5)
 				adjustment = 2.5;
 			else if (adjustment < -2.5)
 				adjustment = -2.5;
-			delay = delay
+			long randomizedDelay = delay
 					+ (long) (delay * adjustment * Config.RANDOMIZED_BOSS_SPAWN_FACTOR);
+			if (randomizedDelay > 0) {
+				delay = randomizedDelay;
+			}
 		}
 		int cnt = _spawnCount;
 		_spawnCount = getAmount();
