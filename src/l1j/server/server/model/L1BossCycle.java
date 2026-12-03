@@ -255,6 +255,11 @@ public class L1BossCycle {
 		int diff = (_endTime - _startTime) * 60;
 		int random = diff > 0 ? ThreadLocalRandom.current().nextInt(diff) : 0;
 		base.add(Calendar.SECOND, random);
+		while (!base.after(now)) {
+			base.add(Calendar.DAY_OF_MONTH, _periodDay);
+			base.add(Calendar.HOUR_OF_DAY, _periodHour);
+			base.add(Calendar.MINUTE, _periodMinute);
+		}
 		return base;
 	}
 
